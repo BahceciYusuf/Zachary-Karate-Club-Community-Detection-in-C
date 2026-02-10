@@ -1,72 +1,66 @@
-Zachary Karate Kulübü Topluluk (Komün) Tespiti Projesi
+# Zachary Karate Club - Community Detection in C
 
-1. Proje Amacı
+Bu proje, sosyal ağ analizinin klasik veri setlerinden biri olan **Zachary Karate Club** ağı üzerinde, farklı topluluk tespiti (community detection) algoritmalarını C programlama dili ile uygular ve performanslarını **Modularity (Q)** metriği üzerinden karşılaştırır.
 
-Bu proje, Zachary Karate Club adlı klasik sosyal ağ verisi üzerinde farklı topluluk tespiti (community detection) algoritmalarını C programlama dili ile uygulamak ve karşılaştırmak amacıyla geliştirilmiştir.
+Proje, **Veri Yapıları ve Algoritmalar** dersi kapsamında geliştirilmiştir.
 
-Her algoritmanın amacı, graf üzerindeki düğümleri modularity (Q) değerini maksimize edecek şekilde topluluklara ayırmaktır.
+## 🎯 Proje Amacı
 
-⸻
+Projenin temel amacı, yönsüz (undirected) bir graf üzerindeki düğümleri, aralarındaki bağlantı yoğunluğuna göre analiz etmek ve **Modularity (Q)** değerini maksimize edecek en uygun topluluk yapısını ortaya çıkarmaktır.
 
-2. Uygulanan Algoritmalar
+## ⚙️ Uygulanan Algoritmalar
 
-    1. FastGreedy (Clauset–Newman–Moore)
-        •   Her düğüm başlangıçta kendi topluluğundadır.
-        •   Her adımda, iki topluluk birleştirilir ve ΔQ (modularity artışı) en büyük olacak birleşme seçilir.
-        •   İşlem, daha fazla iyileşme sağlanamayıncaya kadar sürer.
+Proje kapsamında 4 farklı algoritma implemente edilmiştir:
 
-    2. Louvain Yöntemi
-        •   İki fazlı bir yaklaşımdır:
-            Faz 1: Düğümler, komşu topluluklara taşınarak modularity artışı denenir.
-            Faz 2: Bulunan topluluklar süper düğümler haline getirilip grafik sıkıştırılır.
-        •   İşlem, Q değeri artık artmayıncaya kadar tekrarlanır.
+### 1. FastGreedy (Clauset–Newman–Moore)
+* Hiyerarşik kümeleme mantığıyla çalışır.
+* Her düğüm başlangıçta kendi topluluğundadır.
+* Her adımda, birleştiğinde **ΔQ (modularity artışı)** en yüksek olacak iki topluluk birleştirilir.
+* Global maksimuma ulaşılana kadar işlem devam eder.
 
-    3. Label Propagation Algoritması (LPA)
-        •   Asenkron çalışan, "çoğunluğa uyma" prensibine dayalı hızlı bir algoritmadır.
-        •   Her düğüm, komşuları arasında en sık görülen etiketi (topluluğu) benimser.
-        •   Özellikler:
-            - Stability Fix: Eşitlik durumunda mevcut etiketi koruyarak tek bir dev komün oluşmasını engeller.
-            - Multi-Run: Algoritma rastgeleliği minimize etmek için 10 kez çalıştırılır ve en yüksek Q değerine sahip sonuç seçilir.
+### 2. Louvain Yöntemi
+* Büyük ağlar için optimize edilmiş, iki fazlı bir yaklaşımdır:
+    * **Faz 1 (Local Moving):** Düğümler, komşu topluluklara taşınarak yerel modularity artışı denenir.
+    * **Faz 2 (Coarsening):** Bulunan topluluklar tek bir süper düğüm haline getirilir ve graf sıkıştırılır.
+* Bu işlem Q değeri sabitlenene kadar iteratif olarak sürer.
 
-    4. Özgün (Kendi Geliştirilen) Algoritma – MyAlgo (Common Neighbor)
-        •   Bu proje kapsamında geliştirilmiş özgün bir topluluk tespiti yöntemidir.
-        •   Louvain veya FastGreedy’den farklı olarak, "Ortak Komşu" (Common Neighbor) benzerliğini temel alır.
-        •   Sadece Q artışına değil, düğümlerin sosyal bağ kuvvetine (ortak arkadaş sayısı) göre birleştirme kararı verir.
-        •   Hibrit ve anlaşılır bir yaklaşım sergiler.
+### 3. Label Propagation Algoritması (LPA)
+* Asenkron çalışan, "çoğunluğa uyma" prensibine dayalı çok hızlı bir algoritmadır.
+* Her düğüm, komşuları arasında en sık görülen etiketi (topluluk ID'sini) benimser.
+* **Özellikler:**
+    * **Stability Fix:** Eşitlik durumunda mevcut etiketi koruyarak tek bir dev komün oluşmasını engeller.
+    * **Multi-Run:** Algoritma rastgeleliği minimize etmek için 10 kez çalıştırılır ve en yüksek Q değerine sahip sonuç raporlanır.
 
-3. Veri Kümesi 
-    •   Zachary Karate Club verisi:
-    •   34 düğüm (kulüp üyeleri)
-    •   78 kenar (arkadaşlık ilişkileri)
-    •   Grafik yönsüz (undirected) bir yapıya sahiptir.
-    •   Veriler data/karate_edges.txt dosyasından komşuluk matrisi (adjacency matrix) olarak okunur.
+### 4. Özgün Algoritma – MyAlgo (Common Neighbor)
+* Louvain veya FastGreedy’den farklı olarak, **"Ortak Komşu" (Common Neighbor)** benzerliğini temel alan hibrit bir yaklaşımdır.
+* Sadece Q artışına değil, düğümlerin sosyal bağ kuvvetine (ortak arkadaş sayısı) göre birleştirme kararı verir.
+* Sosyal ağlardaki "arkadaşımın arkadaşı benim de arkadaşımdır" mantığını simüle eder.
 
-4. Proje Dosya Yapısı
+## 📂 Proje Dosya Yapısı
 
-    .
-    ├── data/               # Veri dosyaları klasörü
-    │   └── karate_edges.txt    # Kenar listesi (input verisi)
-    │
-    ├── include/            # Başlık (Header) dosyaları (.h)
-    │   ├── fastgreedy.h
-    │   ├── graph.h
-    │   ├── label.h
-    │   ├── louvain.h
-    │   ├── modularity.h
-    │   └── myalgo.h
-    │
-    ├── src/                # Kaynak kod dosyaları (.c)
-    │   ├── fastgreedy.c        # FastGreedy algoritması kodları
-    │   ├── graph.c             # Graf okuma ve matris oluşturma
-    │   ├── label.c             # Label Propagation (LPA) algoritması
-    │   ├── louvain.c           # Louvain algoritması kodları
-    │   ├── main.c              # Ana program (Algoritmaları çalıştırır)
-    │   ├── modularity.c        # Modularity (Q) hesaplama
-    │   └── myalgo.c            # Özgün (Common Neighbor) algoritma
-    │
-    ├── Makefile            # Derleme kuralları dosyası
-    ├── README.md           # Proje dokümantasyonu
-    └── karate              # Derleme sonrası oluşan çalıştırılabilir dosya
+```text
+.
+├── data/
+│   └── karate_edges.txt    # Zachary Karate Club veri seti (Edge List)
+├── include/                # Başlık (.h) dosyaları
+│   ├── fastgreedy.h
+│   ├── graph.h
+│   ├── label.h
+│   ├── louvain.h
+│   ├── modularity.h
+│   └── myalgo.h
+├── src/                    # Kaynak kod (.c) dosyaları
+│   ├── fastgreedy.c
+│   ├── graph.c
+│   ├── label.c
+│   ├── louvain.c
+│   ├── main.c
+│   ├── modularity.c
+│   └── myalgo.c
+├── Makefile                # Derleme kuralları
+├── README.md               # Proje dokümantasyonu
+└── karate                  # Derleme sonrası oluşan çalıştırılabilir dosya
+
 
 5. Derleme ve Çalıştırma
 
